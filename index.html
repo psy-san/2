@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Tabuleiro RPG Five Night at Freddy</title>
+
+<style>
+    body {
+        margin: 6px;
+        font-family: Arial;
+        background: url(freddy-freddy-fazbear.gif);
+        color: white;
+        text-align: center;
+        
+    }
+
+    h1 {
+        margin-top: 10px;
+    }
+
+    #info {
+        margin: 10px;
+        font-size: 18px;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(10, 55px);
+        grid-gap: 4px;
+        justify-content: center;
+        margin-top: 20px;
+    }
+
+    .cell {
+        width: 55px;
+        height: 55px;
+        background: #222;
+        border: 1px solid #333;
+        position: relative;
+        font-size: 10px;
+        color: #555;
+    }
+
+    .trap {
+        background: #3a0000;
+    }
+
+    .boost {
+        background: #003a00;
+    }
+
+    .piece {
+        font-size: 20px;
+        position: absolute;
+        top: 5px;
+        left: 5px;
+    }
+
+    .purple { color: #800080;
+    text-shadow: 0 0 6px #800080; }
+    .blue { color: #1e90ff;
+    text-shadow: 0 0 6px #1e90ff; }
+    .red { color: #ff0000;
+        text-shadow: 0 0 6px #ff0000; }
+    .radioactive {
+        color: #39ff14;
+        text-shadow: 0 0 6px #39ff14;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        margin-top: 10px;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        background: rgb(112, 18, 194);
+        color: white;
+    }
+
+    button:hover {
+        background: #666;
+    }
+
+    #dice {
+        font-size: 22px;
+        margin-top: 10px;
+    }
+
+</style>
+</head>
+
+<body>
+
+<h1>🎲 Tabuleiro RPG Caótico</h1>
+
+<div id="info">Turno: roxo 🟣</div>
+<div id="dice">Dado: -</div>
+
+<button onclick="rollDice()">Jogar Dado</button>
+
+<div class="board" id="board"></div>
+
+<script>
+const board = document.getElementById("board");
+
+// animais (cabeças dos jogadores)
+const animals = {
+    radioactive: "🐺",
+    blue: "🐱",
+    red: "🐶",
+    purple: "🦊"
+};
+
+// criar tabuleiro
+for (let i = 0; i < 30; i++) {
+    let cell = document.createElement("div");
+    cell.classList.add("cell");
+    cell.id = "cell-" + i;
+    cell.innerText = i;
+
+    // casas especiais
+    if (i === 5 || i === 16 || i === 24) {
+        cell.classList.add("trap");
+        cell.innerText += " 💀";
+    }
+
+    if (i === 8 || i === 18) {
+        cell.classList.add("boost");
+        cell.innerText += " ⚡";
+    }
+
+    board.appendChild(cell);
+}
+
+// jogadores
+let players = [
+    { name: "purple", pos: 0 },
+    { name: "blue", pos: 0 },
+    { name: "red", pos: 0 },
+    { name: "radioactive", pos: 0 }
+];
+
+let turn = 0;
+
+function draw() {
+    document.querySelectorAll(".piece").forEach(p => p.remove());
+
+    players.forEach(p => {
+        let piece = document.createElement("div");
+        piece.classList.add("piece", p.name);
+        piece.innerText = animals[p.name];
+
+        let cell = document.getElementById("cell-" + p.pos);
+        if (cell) cell.appendChild(piece);
+    });
+}
+
+draw();
+
+function rollDice() {
+    let dice = Math.floor(Math.random() * 6) + 1;
+    document.getElementById("dice").innerText = "Dado: " + dice;
+
+    let player = players[turn];
+
+    player.pos += dice;
+
+    // efeito de casas especiais
+    if (player.pos === 5 || player.pos === 16 || player.pos === 24) {
+        player.pos -= 2;
+        alert("💀 Armadilha! Voltou 2 casas!");
+    }
+
+    if (player.pos === 8 || player.pos === 18) {
+        player.pos += 2;
+        alert("⚡ Boost! Avançou 2 casas!");
+    }
+
+    if (player.pos >= 29) {
+        draw();
+        alert("🏆 Vitória do " + player.name + "!");
+        location.reload();
+        return;
+    }
+
+    draw();
+
+    turn = (turn + 1) % players.length;
+
+    document.getElementById("info").innerText =
+        "Turno: " + players[turn].name + " " + animals[players[turn].name];
+}
+</script>
+
+</body>
+</html>
